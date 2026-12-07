@@ -1,3 +1,6 @@
+### 3.1.0
+  - MacOS now uses `NSPopover` instead of a window.
+  - 
 ### 3.0.1
   - Minor UI fixes.
 
