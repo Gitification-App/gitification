@@ -1,4 +1,3 @@
-import type { HTTPError } from 'ky'
 import type { StorageUser } from '../storage/types'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -8,9 +7,14 @@ import { isPermissionGranted, requestPermission, sendNotification } from '@tauri
 import { exit, relaunch } from '@tauri-apps/plugin-process'
 import { open } from '@tauri-apps/plugin-shell'
 import { InvokeCommand } from '../../constants'
+import { queryClient } from '../../lib/queryClient'
 import * as Gitification from '../index'
 
 let lastFetchThreadsAt = 0
+let latestThreadRequest = 0
+let nextThreadAccountKey = 0
+// Scope requests to the account instance without putting access tokens in query keys.
+const threadAccountKeys = new WeakMap<StorageUser, number>()
 
 export function requestNotificationPermission() {
   return requestPermission()
@@ -154,9 +158,19 @@ export async function pushThreadNotification(thread: Gitification.api.Types.Thre
 }
 
 export async function fetchThreads(withLoader = false) {
-  if (Gitification.state.currentUser == null) {
+  const { currentUser, settings } = Gitification.state
+  if (currentUser == null) {
     return
   }
+
+  let accountKey = threadAccountKeys.get(currentUser)
+  if (accountKey == null) {
+    accountKey = ++nextThreadAccountKey
+    threadAccountKeys.set(currentUser, accountKey)
+  }
+
+  const request = ++latestThreadRequest
+  const { showReadNotifications: all, onlyParticipating } = settings
 
   lastFetchThreadsAt = Date.now()
 
@@ -166,20 +180,26 @@ export async function fetchThreads(withLoader = false) {
 
   Gitification.state.threadLoadStatus = withLoader ? 'loading' : 'syncing'
 
-  const result = await Gitification.api
-    .getThreads({
-      all: Gitification.state.settings.showReadNotifications,
-      accessToken: Gitification.state.currentUser.accessToken,
-      onlyParticipating: Gitification.state.settings.onlyParticipating,
-    })
-    .catch((error) => error as HTTPError)
+  const threads = await queryClient.fetchQuery({
+    queryKey: ['github-notifications', accountKey, all, onlyParticipating],
+    queryFn: async () => {
+      const [threads] = await Gitification.api.getThreads({
+        all,
+        accessToken: currentUser.accessToken,
+        onlyParticipating,
+      })
+      return threads
+    },
+  }).catch(() => null)
 
-  if (result instanceof Error) {
-    Gitification.state.threadLoadStatus = 'failed'
+  if (request !== latestThreadRequest || Gitification.state.currentUser !== currentUser) {
     return
   }
 
-  const [threads] = result
+  if (threads == null) {
+    Gitification.state.threadLoadStatus = 'failed'
+    return
+  }
 
   const newThreads = Gitification.utils.array.filterNewItems(
     Gitification.state.threads,

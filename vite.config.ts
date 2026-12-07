@@ -3,9 +3,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
-import Vue from '@vitejs/plugin-vue'
-import vueJsx from '@vitejs/plugin-vue-jsx'
-import Icons from 'unplugin-icons/vite'
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { checker as Checker } from 'vite-plugin-checker'
 
@@ -16,17 +14,14 @@ const { version } = JSON.parse(fs.readFileSync(path.join(dirname, 'package.json'
 export default defineConfig({
   plugins: [
     tailwindcss(),
-    Vue(),
+    react(),
     Checker({
-      vueTsc: true,
+      typescript: true,
       overlay: false,
     }),
-    Icons({
-      compiler: 'vue3',
-      defaultClass: 'icon',
-    }),
-    vueJsx(),
   ],
+
+  resolve: { alias: { '@': path.join(dirname, 'src') } },
 
   define: {
     __APP_VERSION__: `'${version}'`,

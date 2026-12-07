@@ -1,87 +1,88 @@
 import type { OsType } from '@tauri-apps/plugin-os'
 import type { Update } from '@tauri-apps/plugin-updater'
-
 import type { Option } from '../../types'
-import { useMediaQuery } from '@vueuse/core'
-import { computed, reactive, ref, shallowRef } from 'vue'
+import { proxySet } from 'valtio/utils'
+import { proxy, ref } from 'valtio/vanilla'
 import * as Gitification from '../index'
 
 export type GitificationState = ReturnType<typeof createState>
 
 export function createState() {
-  const threads = ref([] as Gitification.api.Types.Thread[])
-  const threadLookup = computed(() => {
-    const lookup: Record<string, Gitification.api.Types.Thread> = {}
-    for (const thread of threads.value) {
-      lookup[thread.id] = thread
-    }
-    return lookup
-  })
-  const threadLoadStatus = ref('idle' as 'idle' | 'syncing' | 'loading' | 'failed')
-  const checkedThreadIds = reactive(new Set<string>())
-  const checkedThreads = computed(() => threads.value
-    .filter((thread) => checkedThreadIds.has(thread.id)))
-  // Tauri's Update instance uses private fields and must not be proxied by Vue.
-  const newRelease = shallowRef(null as Option<Update>)
-
-  const osType = ref('Darwin' as OsType)
-
-  const users = computed({
-    get: () => Gitification.storage.value.users,
-    set: (value) => {
-      Gitification.storage.value.users = value
-    },
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+  const runtime = proxy({
+    threads: [] as Gitification.api.Types.Thread[],
+    threadLoadStatus: 'idle' as 'idle' | 'syncing' | 'loading' | 'failed',
+    checkedThreadIds: proxySet<string>(),
+    osType: 'Darwin' as OsType,
+    prefersDark: systemTheme.matches,
+    update: null as Option<Update>,
   })
 
-  const settings = computed({
-    get: () => Gitification.storage.value.settings,
-    set: (value) => void (Gitification.storage.value.settings = value),
-  })
-
-  const currentUser = computed({
-    get() {
-      return users.value
-        .find((value) => value.user.id === Gitification.storage.value.activeUserId)
-        ?? null
-    },
-    set(user) {
-      Gitification.storage.value.activeUserId = user?.user.id ?? null
-    },
-  })
-
-  const prefersDark = useMediaQuery('(prefers-color-scheme: dark)')
-
-  const theme = computed({
-    get() {
-      let preference = Gitification.storage.value.settings.colorPreference
-
-      if (preference === 'system') {
-        preference = prefersDark.value ? 'dark' : 'light'
-      }
-
-      return preference
-    },
-    set(value: 'light' | 'dark' | 'system') {
-      Gitification.storage.value.settings.colorPreference = value
-    },
+  systemTheme.addEventListener('change', (event) => {
+    runtime.prefersDark = event.matches
   })
 
   const state = {
-    threads,
-    threadLoadStatus,
-    checkedThreadIds,
-    newRelease,
-    threadLookup,
-    osType,
-    users,
-    settings,
-    currentUser,
-    checkedThreads,
-    theme,
+    get threads() {
+      return runtime.threads
+    },
+    set threads(value) {
+      runtime.threads = value
+    },
+    get threadLoadStatus() {
+      return runtime.threadLoadStatus
+    },
+    set threadLoadStatus(value) {
+      runtime.threadLoadStatus = value
+    },
+    get checkedThreadIds() {
+      return runtime.checkedThreadIds
+    },
+    get osType() {
+      return runtime.osType
+    },
+    set osType(value) {
+      runtime.osType = value
+    },
+    get newRelease() {
+      return runtime.update
+    },
+    set newRelease(value) {
+      runtime.update = value == null ? null : ref(value)
+    },
+
+    get threadLookup() {
+      return Object.fromEntries(runtime.threads.map((thread) => [thread.id, thread]))
+    },
+    get checkedThreads() {
+      return runtime.threads.filter((thread) => runtime.checkedThreadIds.has(thread.id))
+    },
+    get users() {
+      return Gitification.storage.value.users
+    },
+    set users(value) {
+      Gitification.storage.value.users = value
+    },
+    get settings() {
+      return Gitification.storage.value.settings
+    },
+    set settings(value) {
+      Gitification.storage.value.settings = value
+    },
+    get currentUser() {
+      return state.users.find(({ user }) => user.id === Gitification.storage.value.activeUserId) ?? null
+    },
+    set currentUser(user) {
+      Gitification.storage.value.activeUserId = user?.user.id ?? null
+    },
+    get theme(): 'light' | 'dark' {
+      const preference = state.settings.colorPreference
+      return preference === 'system' ? (runtime.prefersDark ? 'dark' : 'light') : preference
+    },
+    set theme(value: 'light' | 'dark') {
+      state.settings.colorPreference = value
+    },
   }
 
-  return reactive({
-    ...state,
-    asRefs: () => state,
-  })
+  return Object.assign(state, { runtime })
 }

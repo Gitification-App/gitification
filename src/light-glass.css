@@ -1,0 +1,48 @@
+.css-glass-search:focus-within {
+  outline: 2px solid var(--lg-ring);
+  outline-offset: 2px;
+}
+
+.css-glass-search[data-disabled] {
+  opacity: 0.5;
+}
+
+.css-glass-tabs .lg-tab-labels {
+  margin: 0;
+  padding: 0;
+}
+
+.css-tab-face {
+  display: contents;
+}
+
+.css-glass-tabs .lg-tab[data-selected] > .css-tab-face {
+  color: var(--lg-tab-selected, var(--lg-fill));
+}
+
+.css-tab-indicator {
+  position: absolute;
+  top: var(--lg-tab-inset);
+  left: var(--lg-tab-inset);
+  width: var(--lg-tab-width);
+  height: var(--lg-tab-height);
+  border-radius: calc(var(--lg-tab-height) / 2);
+  background: var(--lg-selection);
+  box-shadow: inset 0 0 0 0.5px var(--lg-edge);
+  pointer-events: none;
+}
+
+.dark .mobile-tab-bar .css-glass-tabs {
+  --lg-tab-selected: #69b1ff;
+}
+
+.dark .mobile-tab-bar .css-tab-indicator {
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .css-glass-button:not(:disabled):not([aria-disabled="true"])[data-mouse-hovered]::after {
+    opacity: 1;
+  }
+}

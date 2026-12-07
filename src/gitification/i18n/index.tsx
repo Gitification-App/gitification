@@ -1,5 +1,4 @@
 import type * as Gitification from '../index'
-import { Fragment } from 'vue'
 
 const en = {
   navigateToRepository: 'Navigate to repository',
@@ -42,11 +41,11 @@ const en = {
   unselect: 'Unselect',
   gitificationVersionIsAvailable: (version: string) => `Gitification ${version} is available!`,
   currentVersionIs: (version: string) => (
-    <Fragment>
+    <>
       Current version is
       {' '}
       <b>{version}</b>
-    </Fragment>
+    </>
   ),
   install: 'Install',
   reason: {

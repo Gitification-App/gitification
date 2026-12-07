@@ -1,4 +1,4 @@
-<img width="128" height="128" src="src-tauri/icons/128x128%402x.png" />
+<img alt="Gitification logo" width="128" height="128" src="src-tauri/icons/128x128%402x.png" />
 
 # Gitification - Menubar App for Github Notifications
 
@@ -9,7 +9,7 @@ Gitification is a lightweight desktop application that notifies you when you hav
 
 [Download from releases](https://github.com/Gitification-App/gitification/releases)
 
-### ⚠️ Mac OS Gatekeeper
+## ⚠️ Mac OS Gatekeeper
 
 After installing Gitification MacOS blocks the app because it's unsigned. Open **System Settings > Privacy & Security**, then click **Open Anyway** for Gitification.
 
@@ -20,9 +20,9 @@ xattr -d com.apple.quarantine /Applications/Gitification.app
 ```
 
 
-### Screenshots
+## Screenshots
 
 <div>
-  <img width="350" src="images/image.png" />
-<img width="350" src="images/imagectx.png" />
+  <img alt="Gitification notification list" width="350" src="images/image.png" />
+  <img alt="Right-click menu for a Gitification notification" width="350" src="images/imagectx.png" />
 </div>

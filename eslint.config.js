@@ -1,20 +1,12 @@
 import antfu from '@antfu/eslint-config'
 
 export default antfu({
+  ignores: ['src-tauri/target/**', 'src-tauri/gen/**'],
   rules: {
     'no-console': 'off',
-    'vue/attribute-hyphenation': 'off',
-    'vue/v-on-event-hyphenation': 'off',
+    // The lint preset should not set the workspace's installation policy.
+    'pnpm/yaml-enforce-settings': 'off',
     'ts/consistent-type-definitions': ['error', 'type'],
-    'vue/custom-event-name-casing': 'off',
-    'vue/max-attributes-per-line': ['error', {
-      singleline: {
-        max: 1,
-      },
-      multiline: {
-        max: 1,
-      },
-    }],
     'style/arrow-parens': ['error', 'always'],
     'curly': ['error', 'all'],
     'brace-style': ['error', 'stroustrup', { allowSingleLine: false }],

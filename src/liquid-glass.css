@@ -1,0 +1,284 @@
+/* One material, shared by controls and floating surfaces. */
+:root, .light {
+  --glass-control-fill: rgb(232 234 237 / 0.21);
+  --glass-fill: var(--glass-control-fill);
+  --glass-content-fill: rgb(247 247 251 / 0.72);
+  --glass-solid: #f8f8f8;
+  --glass-highlight: rgb(255 255 255 / 0.7);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.5), transparent 36%, rgb(39 53 75 / 0.045) 68%, rgb(255 255 255 / 0.27));
+  --glass-border: transparent;
+  --glass-rim: linear-gradient(180deg, #fff 4%, #ffffff99 16%, #00000030 38%, #00000030 62%, #ffffff99 84%, #fff 96%);
+  --glass-edge: rgb(40 53 70 / 0.18);
+  --glass-side: rgb(40 53 70 / 0.15);
+  --glass-shadow: rgb(0 0 0 / 0.08);
+  --glass-scale: 1;
+  --glass-blur: 24px;
+  --glass-lens-shine: var(--glass-sheen);
+  --lg-foreground: var(--foreground);
+  --lg-muted: var(--muted-foreground);
+  --lg-fill: var(--primary);
+  --lg-ring: var(--ring);
+  --lg-destructive: var(--destructive);
+  --glass-destructive-fill: #ff383c;
+  --lg-glass: var(--glass-fill);
+  --lg-glass-active: var(--glass-fill);
+  --lg-surface: var(--glass-fill);
+  --lg-selection: rgb(100 100 110 / 0.1);
+  --tabbar-active: var(--primary);
+}
+
+.dark {
+  --glass-control-fill: rgb(167 167 167 / 0.3);
+  --glass-fill: var(--glass-control-fill);
+  --glass-content-fill: rgb(58 58 58 / 0.72);
+  --glass-solid: #191919;
+  --glass-sheen: linear-gradient(180deg, #ffffff06, rgba(0,0,0,0.1) 18%, rgba(0,0,0,0.1) 82%, #ffffff06);
+  --glass-rim: linear-gradient(180deg, #ffffff65, #ffffff08 18%, transparent 35%, transparent 65%, #ffffff08 82%, #ffffff75);
+  --glass-edge: rgb(0 0 0 / 0.35);
+  --glass-side: rgb(0 0 0 / 0.35);
+  --glass-shadow: rgb(0 0 0 / 0.04);
+  --lg-selection: rgb(255 255 255 / 0.12);
+  --glass-destructive-fill: #df443c;
+}
+
+.css-glass.lg-glass,
+.toolbar-glass,
+.ios-glass,
+.workspace-glass,
+.confirm-glass {
+  --glass-drop: 0 calc(8px * var(--glass-scale)) calc(15px * var(--glass-scale)) var(--glass-shadow),
+    0 0 0 calc(0.5px * var(--glass-scale)) var(--glass-edge),
+    calc(-1.25px * var(--glass-scale)) 0 0 calc(-0.75px * var(--glass-scale)) var(--glass-side),
+    calc(1.25px * var(--glass-scale)) 0 0 calc(-0.75px * var(--glass-scale)) var(--glass-side);
+  background-color: var(--glass-fill);
+  background-image: var(--glass-sheen);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--glass-drop);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+}
+
+.css-glass-button.lg-button {
+  --glass-fill: var(--glass-control-fill);
+  transition: background-color 160ms ease;
+}
+
+.confirm-glass {
+  --glass-fill: color-mix(in srgb, var(--glass-solid) 80%, transparent);
+  --glass-shadow: rgb(0 0 0 / 0.16);
+  border: 1px solid color-mix(in srgb, rgb(0,0,0) 35%, var(--glass-solid));
+}
+
+.dark .confirm-glass {
+  --glass-solid: #3a3a3a;
+}
+
+:root:not(.dark) .confirm-glass {
+  --glass-rim: linear-gradient(180deg, #fff, transparent 26%, transparent 74%, #ffffffb3);
+}
+
+/* Figma separates the white inner light from the half-pixel outer contour. */
+.css-glass.lg-glass::before,
+.toolbar-glass::before,
+.ios-glass::before,
+.workspace-glass::before,
+.confirm-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: calc(0.75px * var(--glass-scale));
+  border-radius: inherit;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 1;
+  transition: none;
+  pointer-events: none;
+  box-shadow: inset 0px 0px 1px 0px rgba(0,0,0,0.5);
+}
+
+.confirm-glass::before { box-shadow: none; }
+
+.app-button.lg-button {
+  --lg-foreground: var(--button-color);
+}
+
+.app-button.lg-button.button-solid {
+  --lg-foreground: var(--button-foreground);
+  --lg-button-fill: var(--button-fill);
+}
+
+.css-glass-button.button-solid {
+  --glass-highlight: rgb(255 255 255 / 0.06);
+  --glass-rim: linear-gradient(180deg, #ffffff50, #ffffff00 26%, #ffffff00 74%, #ffffff30);
+  --glass-edge: color-mix(in srgb, var(--lg-button-fill), black 10%);
+  --glass-side: color-mix(in srgb, var(--lg-button-fill), black 15%);
+  background-color: var(--lg-button-fill);
+  background-image: linear-gradient(180deg, #ffffff0c, #00000008 16%, transparent 60%, var(--glass-highlight));
+}
+
+.css-glass-button.lg-button::after {
+  background: linear-gradient(180deg, #ffffff04, transparent 45%, #ffffff08);
+}
+
+.css-glass-button.lg-button:not(:focus-visible) { outline: none; }
+
+.app-button.lg-button {
+  position: revert-layer;
+  height: revert-layer;
+  width: revert-layer;
+  padding: revert-layer;
+  gap: revert-layer;
+  border-radius: revert-layer;
+  font-size: 14px;
+}
+
+.app-button.lg-button[data-field-trigger] {
+  height: var(--field-height);
+  padding-block: 0;
+  font-size: 14px;
+}
+
+.app-button.lg-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Toolbar groups own the glass surface; their buttons stay plain. */
+:root .app-button.lg-button:is(.button-plain, [data-sidebar="rail"], .chat-list-row) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root .app-button.lg-button.button-plain::after { content: none; }
+
+:root .app-button.lg-button:is(.button-plain, [data-sidebar="rail"], .chat-list-row)::before { content: none; }
+
+.glisse-toolbar[data-toolbar-group] .button-plain { --lg-selection: transparent; }
+
+:root .app-button.lg-button.button-plain:not(:disabled):is(:focus-visible, [aria-expanded="true"], [aria-current="page"], [aria-pressed="true"]) {
+  background-color: var(--lg-selection);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root .app-button.lg-button.button-plain:not(:disabled)[data-mouse-hovered] {
+    background-color: var(--lg-selection);
+  }
+}
+
+.button-plain[aria-current="page"],
+[data-slot="menu-item"][aria-current="page"] { color: var(--primary); }
+[data-slot="menu-item"][aria-current="page"] svg { color: inherit; }
+
+.toolbar-glass { position: relative; }
+
+.menu-surface {
+  --glass-fill: var(--glass-content-fill);
+  border-radius: 28px;
+  transform-origin: var(--transform-origin, center);
+  animation: none !important;
+  transition: none !important;
+  --glass-rim: none;
+}
+
+.menu-surface[data-menu-measuring] { opacity: 0; }
+
+.menu-placement-frame[data-menu-placement-locked] {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+}
+
+.menu-placement-frame:has(> [data-side="top"]) { align-items: end; }
+.menu-placement-frame:has(> [data-side="left"]) { align-items: center; justify-items: right; }
+.menu-placement-frame:has(> [data-side="right"]) { align-items: center; justify-items: left; }
+.menu-placement-frame:has(> [data-side="inline-start"]) { place-items: center end; }
+.menu-placement-frame:has(> [data-side="inline-end"]) { place-items: center start; }
+.menu-placement-frame:has(> :is([data-side="top"], [data-side="bottom"])[data-align="start"]) { justify-items: start; }
+.menu-placement-frame:has(> :is([data-side="top"], [data-side="bottom"])[data-align="end"]) { justify-items: end; }
+.menu-placement-frame:has(> [data-side]:not([data-side="top"], [data-side="bottom"])[data-align="start"]) { align-items: start; }
+.menu-placement-frame:has(> [data-side]:not([data-side="top"], [data-side="bottom"])[data-align="end"]) { align-items: end; }
+
+.ios-control {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.ios-content:not(.workspace-glass) {
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 3px 16px rgb(0 0 0 / 0.035);
+}
+
+.ios-badge { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15); }
+.ios-ghost:is(:hover, [aria-pressed="true"]) { background-color: var(--lg-selection); }
+[data-slot="switch"][data-checked] { background-color: #27c85b; border-color: transparent; }
+[data-slot="switch-thumb"] { background: #fff; box-shadow: 0 2px 5px rgb(0 0 0 / 0.22); }
+[data-slot="tabs-list"][data-variant="default"] { background: var(--input); }
+[data-slot="tabs-trigger"][data-active] { box-shadow: none; }
+
+@layer components {
+.workspace-toolbar-row {
+  position: absolute;
+  inset-inline: 20px;
+  top: var(--toolbar-top);
+  display: flex;
+  height: var(--toolbar-height);
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+@container content (width >= 48rem) {
+  .workspace-toolbar-row { inset-inline: 24px; }
+}
+}
+.app-toolbar-search.lg-input {
+  height: var(--toolbar-height);
+  max-width: none;
+  border-radius: var(--control-radius);
+  padding-inline: 12px;
+  gap: 8px;
+}
+.app-toolbar-search input { font-size: 14px; }
+.app-toolbar-search .lg-input-icon,
+.app-toolbar-search .lg-input-icon > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--foreground);
+}
+.toolbar-control > svg:not([class*="size-"]) {
+  width: 20px;
+  height: 20px;
+}
+.glisse-toolbar[data-tone="accent"] .app-button { --lg-foreground: var(--primary-foreground); }
+
+.app-button[data-glisse-feedback="off"],
+.app-button[aria-disabled="true"] { scale: 1 !important; translate: none !important; }
+
+.app-mobile-tabs-container { container-type: inline-size; }
+.app-mobile-tabs.lg-tab-bar {
+  --lg-tab-width: calc((100cqw - 8px) / var(--lg-tabs));
+  --lg-tab-height: calc(var(--mobile-tabbar-height) - 8px);
+}
+.app-mobile-tabs .lg-tab-icon > svg { width: 22px; height: 22px; }
+
+.chat-list-surface { isolation: isolate; max-width: 100%; }
+.chat-list-row.lg-button::after { content: none; }
+.chat-list-row.lg-button:focus-visible { outline-offset: -3px; }
+.chat-selection-checkbox[data-slot="checkbox"] {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--foreground) 35%, transparent);
+  box-shadow: none;
+}
+.chat-selection-checkbox[data-checked] { background: var(--primary); color: var(--primary-foreground); }
+
+/* The composer background is independent of Motion layout projection. */
+.chat-composer-surface.lg-glass { position: absolute; inset: 0; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .css-glass-button.lg-button { transition: none; }
+  .app-button.lg-button { scale: 1 !important; translate: none !important; }
+}

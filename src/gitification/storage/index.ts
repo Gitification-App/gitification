@@ -1,12 +1,11 @@
 import * as TauriStore from '@tauri-apps/plugin-store'
-import { extendRef } from '@vueuse/core'
-import { ref, watch } from 'vue'
+import { proxy, subscribe } from 'valtio/vanilla'
 import * as Gitification from '../index'
 import * as StorageTypes from './types'
 
 export function createStorage() {
   const storePromise = TauriStore.load('.storage.dat', { autoSave: false, defaults: {} })
-  const storage = ref<StorageTypes.AppStorageContextV2>({
+  const value = proxy<StorageTypes.AppStorageContextV2>({
     version: 2,
     activeUserId: null,
     users: [],
@@ -23,83 +22,77 @@ export function createStorage() {
   })
 
   async function save() {
-    for (const [key, value] of Object.entries(storage.value)) {
+    for (const [key, entry] of Object.entries(value)) {
       const store = await storePromise
-      await store.set(key, value)
+      await store.set(key, entry)
     }
 
     void storePromise.then((store) => store.save())
   }
 
-  const saveWatchHandle = watch(storage, () => {
+  subscribe(value, () => {
     void save()
-  }, { flush: 'post', deep: true })
+  })
 
   async function syncFromDisk() {
-    saveWatchHandle.pause()
+    const values = await storePromise.then((store) => store.entries())
+      .catch(() => [])
 
-    try {
-      const values = await storePromise.then((store) => store.entries())
-        .catch(() => [])
+    const persistedObject = Object.fromEntries(values)
+    let ctx: StorageTypes.AppStorageContextV2
 
-      const persistedObject = Object.fromEntries(values)
-      let ctx: StorageTypes.AppStorageContextV2
-
-      if (values.length === 0) {
-        ctx = storage.value
-      }
-      else if (persistedObject.version !== storage.value.version) {
-        // We need to upgrade from old storage format to new one.
-        const oldStorage = persistedObject as unknown as StorageTypes.AppStorageContextV1
-
-        ctx = {
-          ...storage.value,
-          activeUserId: oldStorage.user?.id ?? null,
-          users: (oldStorage.user == null || oldStorage.accessToken == null)
-            ? []
-            : [{
-                user: oldStorage.user,
-                accessToken: oldStorage.accessToken ?? '',
-              }],
-          settings: Object.keys(storage.value.settings)
-            .reduce((settings, key) => {
-              const value = Reflect.get(oldStorage, key)
-
-              if (value != null) {
-                Reflect.set(settings, key, value)
-              }
-
-              return settings
-            }, { ...storage.value.settings } as StorageTypes.StorageSettings),
-        }
-        void storePromise.then((store) => store.clear())
-      }
-      else {
-        const persistedContext = Object.fromEntries(values) as Partial<StorageTypes.AppStorageContextV2>
-
-        ctx = {
-          ...storage.value,
-          ...persistedContext,
-          settings: {
-            ...storage.value.settings,
-            ...persistedContext.settings,
-          },
-        }
-      }
-
-      Object.assign(storage.value, ctx)
+    if (values.length === 0) {
+      ctx = value
     }
-    finally {
-      saveWatchHandle.resume()
+    else if (persistedObject.version !== value.version) {
+      // We need to upgrade from old storage format to new one.
+      const oldStorage = persistedObject as unknown as StorageTypes.AppStorageContextV1
+
+      ctx = {
+        ...value,
+        activeUserId: oldStorage.user?.id ?? null,
+        users: (oldStorage.user == null || oldStorage.accessToken == null)
+          ? []
+          : [{
+              user: oldStorage.user,
+              accessToken: oldStorage.accessToken ?? '',
+            }],
+        settings: Object.keys(value.settings)
+          .reduce((settings, key) => {
+            const value = Reflect.get(oldStorage, key)
+
+            if (value != null) {
+              Reflect.set(settings, key, value)
+            }
+
+            return settings
+          }, { ...value.settings } as StorageTypes.StorageSettings),
+      }
+      void storePromise.then((store) => store.clear())
     }
+    else {
+      const persistedContext = Object.fromEntries(values) as Partial<StorageTypes.AppStorageContextV2>
+
+      ctx = {
+        ...value,
+        ...persistedContext,
+        settings: {
+          ...value.settings,
+          ...persistedContext.settings,
+        },
+      }
+    }
+
+    Object.assign(value, ctx)
   }
 
-  return extendRef(storage, {
+  return {
+    value,
     syncFromDisk,
     resetSettings() {
       Gitification.actions.requestNotificationPermission()
 
-      storage.value.settings = {
+      value.settings = {
         onlyParticipating: false,
         openAtStartup: false,
         pollInterval: 60,
@@ -115,7 +108,7 @@ export function createStorage() {
         console.log('Storage entries on disk:', Object.fromEntries(entries))
       })
     },
-  })
+  }
 }
 
 export type Storage = ReturnType<typeof createStorage>
