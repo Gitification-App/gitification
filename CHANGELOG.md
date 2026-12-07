@@ -1,3 +1,7 @@
+### 3.0.0
+  - New design that mimics Apple's Liquid Glass design language.
+  - Library converted to React from Vue, because I like the expressive coding of React.
+  - 
 ### 2.2.0
   - Smaller sidebar design
   - New Settings Page design
