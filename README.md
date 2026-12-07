@@ -23,6 +23,6 @@ xattr -d com.apple.quarantine /Applications/Gitification.app
 ## Screenshots
 
 <div>
-  <img alt="Gitification notification list" width="350" src="images/image.png" />
-  <img alt="Right-click menu for a Gitification notification" width="350" src="images/imagectx.png" />
+  <img alt="Gitification home" width="350" src="images/settings.png" />
+  <img alt="Gitification settings" width="350" src="images/home.png" />
 </div>
