@@ -23,6 +23,6 @@ xattr -d com.apple.quarantine /Applications/Gitification.app
 ## Screenshots
 
 <div>
-  <img alt="Gitification home" width="350" src="images/settings.png" />
-  <img alt="Gitification settings" width="350" src="images/home.png" />
+  <img alt="Gitification home" width="350" src="images/dark.png" />
+  <img alt="Gitification home light" width="350" src="images/light.png" />
 </div>
