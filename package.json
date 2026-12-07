@@ -1,7 +1,7 @@
 {
   "name": "gitification",
   "type": "module",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "files": [
     "README.md",
     "package.json"

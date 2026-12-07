@@ -114,14 +114,14 @@ export function Sidebar() {
       value: 'home',
       label: 'Home',
       title: 'Home',
-      icon: <House />,
+      icon: <House className="size-[18px]!" />,
       onClick: () => router.navigate(currentUser ? 'home' : 'landing'),
     },
     {
       value: 'settings',
       label: 'Settings',
       title: 'Settings',
-      icon: <Settings />,
+      icon: <Settings className="size-[18px]!" />,
       onClick: () => router.navigate('settings'),
     },
     {
@@ -167,7 +167,7 @@ export function Sidebar() {
       title={newRelease ? 'Menu [.] · A new version is available' : 'Menu [.]'}
       className="size-[42px]"
     >
-      <MoreHorizontal className="size-[18px]" aria-hidden="true" />
+      <MoreHorizontal className="size-[18px]!" aria-hidden="true" />
       {newRelease && <span className="absolute right-2.5 top-2.5 size-1.5 rounded-full bg-primary" />}
     </Button>
   )
@@ -199,8 +199,8 @@ export function Sidebar() {
           }}
         >
           {loading
-            ? <LoaderCircle aria-hidden="true" className="size-[18px] animate-spin" />
-            : <RefreshCw aria-hidden="true" className="size-[18px]" />}
+            ? <LoaderCircle aria-hidden="true" className="size-[18px]! animate-spin" />
+            : <RefreshCw aria-hidden="true" className="size-[18px]!" />}
         </Button>
         {renderMenu('more', { trigger: moreButton, items: moreItems })}
       </ToolbarGroup>

@@ -202,5 +202,5 @@ function renderItemIcon(icon: LucideIcon | ReactElement | undefined) {
     return icon
   }
   const Icon = icon
-  return <Icon aria-hidden="true" />
+  return <Icon className="size-4!" aria-hidden="true" />
 }
