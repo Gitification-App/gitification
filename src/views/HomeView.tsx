@@ -236,7 +236,7 @@ function NotificationList() {
             <section key={repositoryId} className="flex min-w-0 flex-col gap-1.5">
               <button
                 type="button"
-                className="repository-heading sticky top-2 z-20 flex min-h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-foreground"
+                className="repository-heading sticky top-3 z-20 flex min-h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-foreground"
                 onClick={(event) => handleRepoClick(event, repo, repoThreads)}
                 onContextMenu={(event) => {
                   Gitification.actions.clearThreadSelection()

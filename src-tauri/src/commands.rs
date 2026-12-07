@@ -2,6 +2,51 @@ use std::{fs::File, io::BufReader};
 
 use rodio::{Decoder, OutputStream, Sink};
 use tauri::{image::Image, path::BaseDirectory, AppHandle, Manager};
+#[cfg(target_os = "macos")]
+use tauri_plugin_nspopover::AppExt;
+
+#[tauri::command]
+pub fn set_popover_appearance(is_dark: bool, app: AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::{NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua};
+
+        // Force the NSPopover material to match the app's chosen theme instead
+        // of following the system appearance.
+        let name = unsafe {
+            if is_dark {
+                NSAppearanceNameDarkAqua
+            } else {
+                NSAppearanceNameAqua
+            }
+        };
+
+        if let Some(appearance) = NSAppearance::appearanceNamed(name) {
+            app.ns_popover().setAppearance(Some(&*appearance));
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (is_dark, app);
+    }
+}
+
+#[tauri::command]
+pub fn show_window(app: AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        app.show_popover();
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
+    }
+}
 
 #[tauri::command]
 pub fn play_notification_sound(app: AppHandle) {

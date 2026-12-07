@@ -1,6 +1,5 @@
 import type { StorageUser } from '../storage/types'
 import { invoke } from '@tauri-apps/api/core'
-import { getCurrentWindow } from '@tauri-apps/api/window'
 import * as AutoStart from '@tauri-apps/plugin-autostart'
 
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification'
@@ -29,9 +28,7 @@ export function openURL(url: string) {
 }
 
 export async function showWindow() {
-  const window = getCurrentWindow()
-  await window.show()
-  await window.setFocus()
+  await invoke(InvokeCommand.ShowWindow)
 }
 
 export async function markThreadAsRead(thread: Gitification.api.Types.Thread) {
@@ -220,6 +217,10 @@ export async function fetchThreads(withLoader = false) {
 
 export async function setMenubarIcon(isTemplate: boolean) {
   await invoke(InvokeCommand.SetIconTemplate, { isTemplate })
+}
+
+export function setPopoverAppearance(isDark: boolean) {
+  return invoke(InvokeCommand.SetPopoverAppearance, { isDark })
 }
 
 let installing = false

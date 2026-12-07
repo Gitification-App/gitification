@@ -1,4 +1,3 @@
-import { LogicalPosition } from '@tauri-apps/api/dpi'
 import { Menu } from '@tauri-apps/api/menu'
 
 type ContextMenuItem<T> = {
@@ -6,7 +5,7 @@ type ContextMenuItem<T> = {
   action: (context: T) => void
 }
 
-type ContextMenuEvent = Pick<MouseEvent, 'preventDefault' | 'clientX' | 'clientY'>
+type ContextMenuEvent = Pick<MouseEvent, 'preventDefault'>
 
 export function createContextMenu<T = void>(items: readonly ContextMenuItem<T>[]) {
   let menu: Promise<Menu> | undefined
@@ -14,7 +13,6 @@ export function createContextMenu<T = void>(items: readonly ContextMenuItem<T>[]
 
   return async (event: ContextMenuEvent, context: T) => {
     event.preventDefault()
-    const position = new LogicalPosition(event.clientX, event.clientY)
     const request = { context }
     activeRequest = request
 
@@ -37,7 +35,11 @@ export function createContextMenu<T = void>(items: readonly ContextMenuItem<T>[]
 
       const nativeMenu = await menu
       if (activeRequest === request) {
-        await nativeMenu.popup(position)
+        // Passing no position makes Tauri pop the menu at the current cursor
+        // location (screen coordinates). A window-relative position would be
+        // wrong inside an NSPopover, where the webview is reparented into the
+        // popover panel while the underlying window stays hidden elsewhere.
+        await nativeMenu.popup()
       }
     }
     catch (error) {

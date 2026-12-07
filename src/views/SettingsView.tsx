@@ -13,7 +13,7 @@ function SettingsGroup({ title, children }: { title: string, children: ReactNode
   return (
     <section className="space-y-1">
       <h2 className="px-3 text-[13px] font-semibold text-foreground">{title}</h2>
-      <div className="divide-y divide-border rounded-2xl border border-(--card-border) bg-card">{children}</div>
+      <div className="settings-card divide-y divide-border rounded-2xl border border-(--card-border)">{children}</div>
     </section>
   )
 }

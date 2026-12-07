@@ -32,6 +32,7 @@ export default function App() {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.classList.toggle('light', theme === 'light')
     document.documentElement.dataset.theme = theme
+    void actions.setPopoverAppearance(theme === 'dark')
   }, [theme])
 
   useEffect(() => {

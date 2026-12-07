@@ -40,6 +40,7 @@ async function main() {
     })
 
   Gitification.state.osType = osType()
+  document.documentElement.dataset.os = Gitification.state.osType
   Gitification.state.settings.openAtStartup = await Gitification.actions.AutoStart.isEnabled()
     .catch(() => false)
 

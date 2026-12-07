@@ -13,4 +13,6 @@ export enum InvokeCommand {
   PlayNotificationSound = 'play_notification_sound',
   SetIconTemplate = 'set_icon_template',
   GoToNotificationSettings = 'go_to_notification_settings',
+  ShowWindow = 'show_window',
+  SetPopoverAppearance = 'set_popover_appearance',
 }

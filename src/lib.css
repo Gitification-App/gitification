@@ -28,7 +28,7 @@
   --window-radius: 1rem;
   --background: #f5f5f5;
   --foreground: #202020;
-  --card: #ffffff;
+  --card: rgb(255 255 255 / 0.55);
   --card-border: #dedede;
   --popover-foreground: #202020;
   --primary: #0088ff;
@@ -47,7 +47,7 @@
   color-scheme: dark;
   --background: #1c1c1c;
   --foreground: #f5f5f5;
-  --card: #292929;
+  --card: rgb(41 41 41 / 0.85);
   --card-border: rgb(255 255 255 / 0.07);
   --popover-foreground: #f5f5f5;
   --primary: #4894fa;
@@ -70,10 +70,37 @@ body,
   user-select: none;
 }
 
+/*
+ * On macOS the window is hosted inside an NSPopover, which renders its own
+ * native background around the content. Inset the app so that background
+ * shows through as a padding ring instead of the content sitting flush
+ * against the popover's rounded edges.
+ */
+html[data-os="macos"] #app {
+  padding: 12px;
+  overflow: hidden;
+
+  .app-shell {
+      margin-top: 3px;
+      margin-bottom: 3px;
+  }
+}
+
 .app-shell {
   border-radius: var(--window-radius);
   background-color: var(--background);
   box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/*
+ * On macOS the window is hosted inside an NSPopover, which draws its own native
+ * background. Drop the app-shell's own background/border so the popover surface
+ * shows through, and let the popover appearance (forced to light/dark in Rust)
+ * provide the color.
+ */
+html[data-os="macos"] .app-shell {
+  background-color: transparent;
+  box-shadow: none;
 }
 
 .app-menu-backdrop {
@@ -172,6 +199,10 @@ body,
 .notification-row[aria-pressed="true"] {
   background-color: color-mix(in srgb, var(--card), var(--primary) 12%);
   border-color: var(--ring);
+}
+
+.settings-card {
+  background-color: color-mix(in srgb, var(--card) 55%, transparent);
 }
 
 .notification-row:focus-visible,

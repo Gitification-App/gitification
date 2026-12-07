@@ -40,7 +40,7 @@ export function TabBar(props: LightGlassTabBarProps) {
       data-orientation={orientation}
       data-icon-only={hideLabels ? '' : undefined}
       data-unselected={selected < 0 ? '' : undefined}
-      className={cn('lg-tab-bar css-glass-tabs', className)}
+      className={cn('outline-none! lg-tab-bar css-glass-tabs', className)}
       style={{
         ...style,
         '--lg-tabs': items.length,
